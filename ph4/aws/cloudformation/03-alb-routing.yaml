@@ -1,0 +1,135 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: LakesideMutual ALB path-based routing
+
+Parameters:
+  VpcId: {Type: String}
+  Subnet1: {Type: String}
+  Subnet2: {Type: String}
+  ALBSG: {Type: String}
+
+Resources:
+  ALB:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: lakeside-alb
+      Scheme: internet-facing
+      Type: application
+      Subnets: [!Ref Subnet1, !Ref Subnet2]
+      SecurityGroups: [!Ref ALBSG]
+
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref ALB
+      Port: 80
+      Protocol: HTTP
+      DefaultAction:
+        Type: fixed-response
+        FixedResponseConfig:
+          ContentType: application/json
+          StatusCode: '200'
+
+  CoreTG:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: lakeside-core-tg
+      Port: 4000
+      Protocol: HTTP
+      VpcId: !Ref VpcId
+      HealthCheckPath: /health
+  CoreRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Listener
+      Priority: 10
+      Conditions:
+        - Field: path-pattern
+          Values: ['/api/customers*']
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref CoreTG
+
+  PolicyTG:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: lakeside-policy-tg
+      Port: 4003
+      Protocol: HTTP
+      VpcId: !Ref VpcId
+      HealthCheckPath: /health
+  PolicyRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Listener
+      Priority: 20
+      Conditions:
+        - Field: path-pattern
+          Values: ['/api/policies*', '/api/quotes*']
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref PolicyTG
+
+  SelfTG:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: lakeside-self-tg
+      Port: 4001
+      Protocol: HTTP
+      VpcId: !Ref VpcId
+      HealthCheckPath: /health
+  AuthRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Listener
+      Priority: 30
+      Conditions:
+        - Field: path-pattern
+          Values: ['/api/auth*']
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref SelfTG
+
+  MgmtTG:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: lakeside-mgmt-tg
+      Port: 4002
+      Protocol: HTTP
+      VpcId: !Ref VpcId
+      HealthCheckPath: /health
+  MgmtRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Listener
+      Priority: 40
+      Conditions:
+        - Field: path-pattern
+          Values: ['/api/chats*', '/api/mgmt*']
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref MgmtTG
+
+  RiskTG:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: lakeside-risk-tg
+      Port: 4004
+      Protocol: HTTP
+      VpcId: !Ref VpcId
+      HealthCheckPath: /health
+  RiskRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref Listener
+      Priority: 50
+      Conditions:
+        - Field: path-pattern
+          Values: ['/api/events*', '/api/reports*']
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref RiskTG
+
+Outputs:
+  ALBDns:
+    Value: !GetAtt ALB.DNSName
+    Description: Use as API base URL

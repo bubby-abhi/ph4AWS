@@ -1,0 +1,13 @@
+{
+  "name": "@lakeside/customer-management-backend",
+  "version": "1.0.0",
+  "description": "BFF for Agent Portal — customer search, aggregated views, real-time chat",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "dev": "nodemon src/server.js" },
+  "dependencies": {
+    "express":"^4.21.0","mongoose":"^8.2.0","axios":"^1.6.7","socket.io":"^4.7.4",
+    "cors":"^2.8.5","helmet":"^7.1.0","morgan":"^1.10.0","compression":"^1.7.4","dotenv":"^16.4.5"
+  },
+  "devDependencies": { "nodemon":"^3.1.0" },
+  "engines": { "node": ">=18.0.0" }
+}

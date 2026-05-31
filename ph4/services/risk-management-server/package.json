@@ -1,0 +1,13 @@
+{
+  "name": "@lakeside/risk-management-server",
+  "version": "1.0.0",
+  "description": "Risk assessment engine — receives policy events via REST, generates reports",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "dev": "nodemon src/server.js" },
+  "dependencies": {
+    "express":"^4.21.0","axios":"^1.6.7",
+    "cors":"^2.8.5","helmet":"^7.1.0","morgan":"^1.10.0","compression":"^1.7.4","dotenv":"^16.4.5"
+  },
+  "devDependencies": { "nodemon":"^3.1.0" },
+  "engines": { "node": ">=18.0.0" }
+}
